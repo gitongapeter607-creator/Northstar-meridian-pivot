@@ -7,11 +7,7 @@ import requests
 from flask import Flask, jsonify, request
  
 app = Flask(__name__)
- 
- 
-# ---------------------------------------------------------------------------
-# Check-in state machine
-# ---------------------------------------------------------------------------
+
 class CheckInStatus(Enum):
     NOT_CHECKED_IN = "not_checked_in"
     PRINT_PENDING = "print_pending"
@@ -24,8 +20,7 @@ class Attendee:
         self.name = name
         self.status = CheckInStatus.NOT_CHECKED_IN
  
- 
-# In-memory store for the prototype
+
 attendees = {}
 pending_jobs = {}          # print_job_id -> attendee_id, so the webhook knows who to update
 lock = threading.Lock()    # a scan and a webhook callback can race each other
@@ -37,21 +32,11 @@ def seed_attendees():
  
  
 seed_attendees()
- 
- 
-# ---------------------------------------------------------------------------
-# DEPRECATED -- pre-pivot synchronous flow (Day 3 spec).
-# Kept only so the Scope Delta doc has something concrete to diff against.
-# Nothing below calls this anymore.
-# ---------------------------------------------------------------------------
+
 def deprecated_sync_print(attendee_id):
     """OLD FLOW. Vendor retired this endpoint at the pivot -- do not use."""
     raise NotImplementedError("Vendor's synchronous print API was retired at the pivot.")
  
- 
-# ---------------------------------------------------------------------------
-# NEW -- async flow: publish to the vendor's queue, vendor calls us back.
-# ---------------------------------------------------------------------------
 def publish_print_request(attendee_id):
     """
     Stand-in for publishing onto the vendor's message queue, e.g.
@@ -105,8 +90,7 @@ def scan_qr():
         return jsonify({"error": "unknown attendee"}), 404
  
     with lock:
-        # Duplicate-scan protection: already pending or already checked in
-        # -> don't queue a second print job.
+       
         if attendee.status in (CheckInStatus.PRINT_PENDING, CheckInStatus.CHECKED_IN):
             return jsonify({
                 "attendee": attendee.name,
@@ -134,8 +118,6 @@ def print_complete_webhook():
             return jsonify({"ignored": True}), 200
  
         attendee = attendees[attendee_id]
-        # Only PENDING -> CHECKED_IN. Guards against a stray duplicate
-        # callback re-confirming an already-checked-in attendee.
         if attendee.status == CheckInStatus.PRINT_PENDING:
             attendee.status = CheckInStatus.CHECKED_IN
  
