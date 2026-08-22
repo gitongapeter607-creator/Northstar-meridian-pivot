@@ -39,8 +39,8 @@ Result: The retry/backoff prototype worked as expected.
 
 # Time
 
-Expected: ___ hours
-Actual: ___ hours
+Expected: 1 hours
+Actual: 3 hours
 
 # What I Learned
 
