@@ -1,7 +1,7 @@
 import random
 import time
  
-# Fails ~60% of the time to force retries to actually happen.
+# Fails ~60% of the time to force retries to actually happen
 def fake_warehouse_api_call():
     time.sleep(0.1)  # simulate network latency
     if random.random() < 0.6:
